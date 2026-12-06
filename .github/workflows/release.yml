@@ -1,0 +1,31 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The SDK with the HUD text API (ABI 1.8) that the plugin needs.
+      - uses: actions/checkout@v4
+        with:
+          repository: dot-mike/scripthook-vi
+          ref: 7d5ca176c0c28618776d208cf74dd696a2091e7f
+          path: sdk
+      - run: cmake -S . -B build -A x64 -DSHVI_SDK="${{ github.workspace }}/sdk" -DSHVI_BUILD_SIM=OFF
+      - run: cmake --build build --config Release --target task_skip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: task_skip
+          path: build/shvi/plugins/task_skip.asi
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/shvi/plugins/task_skip.asi
