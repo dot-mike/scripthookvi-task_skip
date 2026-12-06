@@ -1,0 +1,8 @@
+build/
+out/
+.vs/
+*.asi
+*.pdb
+*.user
+.env
+.envrc
